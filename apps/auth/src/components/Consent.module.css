@@ -1,0 +1,4 @@
+/* Clerk's buttons have an --accent of their own, which hides ours in there. */
+.consent {
+  --allow: var(--accent);
+}

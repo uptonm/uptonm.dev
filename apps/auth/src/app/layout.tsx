@@ -1,4 +1,3 @@
-import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "@/styles/globals.css";
@@ -29,6 +28,7 @@ export const viewport: Viewport = {
   themeColor: "#09090a",
 };
 
+/** Without Clerk: each page needs other parts of it, so each has a layout of its own. */
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -36,20 +36,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <body>
-        {/*
-          Only ever this site: Clerk's own pages must not be a way in or out.
-          Clerk's ready-made forms aren't used, and signing in would wait for them.
-        */}
-        <ClerkProvider
-          signInUrl="/"
-          signUpUrl="/"
-          afterSignOutUrl="/"
-          prefetchUI={false}
-        >
-          {children}
-        </ClerkProvider>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
