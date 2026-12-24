@@ -3,6 +3,7 @@ import { ActivityTimeline } from "@/components/fleet/ActivityTimeline";
 import { ConsoleNav } from "@/components/fleet/ConsoleNav";
 import { MetricTile } from "@/components/fleet/MetricTile";
 import { ObservationBoundary } from "@/components/fleet/ObservationState";
+import { requireAdmin } from "@/lib/admin";
 import { getAppDetail } from "@/lib/fleet/console-data";
 import { FLEET_APPS, getFleetApp } from "@/lib/fleet/registry";
 import type { FleetAppId } from "@/lib/fleet/registry";
@@ -16,6 +17,7 @@ export default async function AppDetailPage({
 }: {
   params: Promise<{ appId: string }>;
 }) {
+  await requireAdmin();
   const { appId } = await params;
   const app = getFleetApp(appId as FleetAppId);
   if (!app) notFound();
