@@ -17,6 +17,16 @@ A site that sends somebody straight back here, because it doesn't accept their
 session, gets them only once: the page then stops and says so. The usual reason
 is that the site's own address is missing from its `authorizedParties`.
 
+## Letting an agent in
+
+Clerk sends people to `/oauth-consent` when an agent wants to act for them. The
+question there is Clerk's own `<OAuthConsent />`, only styled. The agent's name,
+what it gets, the address it leads back to and "Don't allow" must all stay easy
+to see: anybody can register an agent, under any name.
+
+In Clerk's dashboard, the address of the consent page has to be
+`https://auth.uptonm.dev/oauth-consent`. Without that, Clerk shows its own.
+
 ## Settings
 
 | Name                                | What                                               |

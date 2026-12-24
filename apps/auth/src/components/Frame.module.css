@@ -1,8 +1,13 @@
-.page {
+.page,
+.fullPage {
   display: grid;
   place-items: start center;
   min-height: 100dvh;
   padding: 24vh 24px 48px;
+}
+
+.fullPage {
+  padding-top: 8vh;
 }
 
 .column {
@@ -15,7 +20,8 @@
 
 /* On a phone that lies on its side, or with the keyboard open. */
 @media (height < 600px) {
-  .page {
+  .page,
+  .fullPage {
     padding-top: 32px;
   }
 }
