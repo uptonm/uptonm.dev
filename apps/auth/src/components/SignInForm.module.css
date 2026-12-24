@@ -1,0 +1,40 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--text-muted);
+}
+
+.or::before,
+.or::after {
+  content: "";
+  flex: 1;
+  height: var(--hairline);
+  background: var(--border-strong);
+}
+
+.note {
+  margin-top: 6px;
+  font-size: 12px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.links {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.sent {
+  text-align: center;
+  color: var(--text-muted);
+}
