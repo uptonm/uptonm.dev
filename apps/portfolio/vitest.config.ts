@@ -10,6 +10,8 @@ export default defineConfig({
       ),
     },
   },
+  // tsconfig.json leaves JSX as it is, for Next.
+  oxc: { jsx: { runtime: "automatic" } },
   test: {
     environment: "node",
     include: ["src/**/*.test.ts"],

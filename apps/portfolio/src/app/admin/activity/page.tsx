@@ -1,10 +1,12 @@
 import { ActivityTimeline } from "@/components/fleet/ActivityTimeline";
 import { ConsoleNav } from "@/components/fleet/ConsoleNav";
+import { requireAdmin } from "@/lib/admin";
 import { getFleetActivity } from "@/lib/fleet/console-data";
 import { FLEET_APPS } from "@/lib/fleet/registry";
 import Link from "next/link";
 
 export default async function ActivityPage() {
+  await requireAdmin();
   const entries = await getFleetActivity();
   const navApps = FLEET_APPS.map(({ id, label }) => ({ id, label }));
 

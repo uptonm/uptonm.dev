@@ -1,10 +1,12 @@
 import { AttentionList } from "@/components/fleet/AttentionList";
 import { ConsoleNav } from "@/components/fleet/ConsoleNav";
+import { requireAdmin } from "@/lib/admin";
 import { getFleetAttention } from "@/lib/fleet/console-data";
 import { FLEET_APPS } from "@/lib/fleet/registry";
 import Link from "next/link";
 
 export default async function AttentionPage() {
+  await requireAdmin();
   const items = await getFleetAttention();
   const navApps = FLEET_APPS.map(({ id, label }) => ({ id, label }));
 

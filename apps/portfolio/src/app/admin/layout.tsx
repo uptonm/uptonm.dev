@@ -11,6 +11,7 @@ export default async function AdminLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Every page checks this too: a page can render without its layout.
   await requireAdmin();
   return children;
 }

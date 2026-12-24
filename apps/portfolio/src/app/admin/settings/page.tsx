@@ -1,6 +1,7 @@
 import { AppSection } from "@/components/fleet/AppSection";
 import { ConsoleNav } from "@/components/fleet/ConsoleNav";
 import { MetricTile } from "@/components/fleet/MetricTile";
+import { requireAdmin } from "@/lib/admin";
 import {
   COLLECTION_INTERVALS_SECONDS,
   FLEET_THRESHOLDS,
@@ -21,7 +22,8 @@ const thresholdLabels: Record<keyof typeof FLEET_THRESHOLDS, string> = {
   uptimeIncidentFailureStreak: "Uptime failure streak",
 };
 
-export default function SettingsPage() {
+export default async function SettingsPage() {
+  await requireAdmin();
   const navApps = FLEET_APPS.map(({ id, label }) => ({ id, label }));
   const thresholds = Object.entries(FLEET_THRESHOLDS) as Array<
     [keyof typeof FLEET_THRESHOLDS, number]
