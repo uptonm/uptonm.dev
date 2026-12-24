@@ -18,6 +18,12 @@ export const HOME: Site = {
 export const SITES: readonly Site[] = [
   HOME,
   {
+    host: "budget.uptonm.dev",
+    name: "Budget",
+    icon: "budget.png",
+    iconSize: 48,
+  },
+  {
     host: "tools.uptonm.dev",
     name: "Agent Tools",
     icon: "agent-tools.svg",
