@@ -1,6 +1,6 @@
 import "server-only";
 
-import { GATED_APPS, type GatedApp, type GatedAppId } from "@/lib/gates";
+import { SITES, type Site, type SiteId } from "@/lib/sites";
 import { unstable_cache } from "next/cache";
 
 export const FLEET_METRICS_CACHE_TAG = "fleet-metrics";
@@ -126,7 +126,7 @@ export type FleetMetricsSnapshot = {
     vercelTeam: boolean;
   };
   apps: Record<
-    GatedAppId,
+    SiteId,
     {
       github: ProviderResult<GithubRepositoryMetrics>;
       vercel: ProviderResult<VercelProjectMetrics>;
@@ -255,10 +255,8 @@ class ProviderRequestError extends Error {
   }
 }
 
-function makeRecord<T>(
-  values: Array<readonly [GatedAppId, T]>,
-): Record<GatedAppId, T> {
-  return Object.fromEntries(values) as Record<GatedAppId, T>;
+function makeRecord<T>(values: Array<readonly [SiteId, T]>): Record<SiteId, T> {
+  return Object.fromEntries(values) as Record<SiteId, T>;
 }
 
 function providerError(
@@ -350,7 +348,7 @@ async function fetchJson<T>(
   return (await response.json()) as T;
 }
 
-function githubQuery(apps: readonly GatedApp[]): {
+function githubQuery(apps: readonly Site[]): {
   query: string;
   variables: Record<string, string>;
 } {
@@ -526,7 +524,7 @@ function normalizeGithubCi(
 }
 
 function normalizeGithubRepository(
-  app: GatedApp,
+  app: Site,
   repository: GithubRepositoryNode,
 ): GithubRepositoryMetrics {
   const branch = repository.defaultBranchRef;
@@ -624,8 +622,8 @@ function githubToken(): string {
 }
 
 async function loadGithubMetrics(
-  apps: readonly GatedApp[],
-): Promise<Record<GatedAppId, ProviderResult<GithubRepositoryMetrics>>> {
+  apps: readonly Site[],
+): Promise<Record<SiteId, ProviderResult<GithubRepositoryMetrics>>> {
   const token = githubToken();
   if (!token) {
     return makeRecord(
@@ -668,7 +666,7 @@ async function loadGithubMetrics(
         (
           app,
           index,
-        ): readonly [GatedAppId, ProviderResult<GithubRepositoryMetrics>] => {
+        ): readonly [SiteId, ProviderResult<GithubRepositoryMetrics>] => {
           const alias = `app${index}`;
           const graphqlError = githubGraphqlError(response.errors, alias);
           if (graphqlError) return [app.id, graphqlError];
@@ -848,7 +846,7 @@ function isActiveDeployment(deployment: RawVercelDeployment): boolean {
 }
 
 async function loadVercelProject(
-  app: GatedApp,
+  app: Site,
   token: string,
   teamId: string,
 ): Promise<VercelProjectMetrics> {
@@ -916,8 +914,8 @@ function vercelToken(): string {
 }
 
 async function loadVercelMetrics(
-  apps: readonly GatedApp[],
-): Promise<Record<GatedAppId, ProviderResult<VercelProjectMetrics>>> {
+  apps: readonly Site[],
+): Promise<Record<SiteId, ProviderResult<VercelProjectMetrics>>> {
   const token = vercelToken();
   const teamId = process.env.VERCEL_TEAM_ID?.trim();
   if (!token || !teamId) {
@@ -941,9 +939,7 @@ async function loadVercelMetrics(
     apps.map(
       async (
         app,
-      ): Promise<
-        readonly [GatedAppId, ProviderResult<VercelProjectMetrics>]
-      > => {
+      ): Promise<readonly [SiteId, ProviderResult<VercelProjectMetrics>]> => {
         try {
           return [
             app.id,
@@ -967,8 +963,8 @@ async function loadFleetMetrics(): Promise<FleetMetricsSnapshot> {
   const vercelTokenConfigured = Boolean(vercelToken());
   const vercelTeamConfigured = Boolean(process.env.VERCEL_TEAM_ID?.trim());
   const [github, vercel] = await Promise.all([
-    loadGithubMetrics(GATED_APPS),
-    loadVercelMetrics(GATED_APPS),
+    loadGithubMetrics(SITES),
+    loadVercelMetrics(SITES),
   ]);
 
   return {
@@ -980,7 +976,7 @@ async function loadFleetMetrics(): Promise<FleetMetricsSnapshot> {
       vercelTeam: vercelTeamConfigured,
     },
     apps: makeRecord(
-      GATED_APPS.map((app) => [
+      SITES.map((app) => [
         app.id,
         {
           github: github[app.id],

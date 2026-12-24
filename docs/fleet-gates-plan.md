@@ -1,5 +1,8 @@
 # Fleet gates plan
 
+> **Taken out in December 2026.** The sites have no lock any more, and `/admin` has
+> no switches. This plan stays for the record.
+
 ## Goal
 
 From **https://uptonm.dev/admin**, six **switches** (one per personal site). On = that site requires Clerk login; off = public.

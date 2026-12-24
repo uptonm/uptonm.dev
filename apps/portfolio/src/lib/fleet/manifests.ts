@@ -40,7 +40,6 @@ export const FLEET_MANIFESTS: Record<FleetAppId, FleetManifest> = {
     env: [
       { name: "DATABASE_URL", targets: ["production", "preview"] },
       { name: "CLERK_SECRET_KEY", targets: ["production", "preview"] },
-      { name: "GATES_ORG_ID", targets: ["production"] },
     ],
     framework: "nextjs",
   }),
