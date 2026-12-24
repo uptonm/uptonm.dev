@@ -1,9 +1,9 @@
 "use client";
 
 import { useAuth, useClerk } from "@clerk/nextjs";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { rememberTrip } from "@/lib/trips";
-import type { WayBack } from "@/lib/way-back";
+import { pageWith, queryInHash, type WayBack, wayBack } from "@/lib/way-back";
 import { SignedIn } from "./SignedIn";
 import { SignInForm } from "./SignInForm";
 import { Lead, Title } from "./Text";
@@ -34,6 +34,14 @@ export function SignIn({
     },
     [back.url],
   );
+
+  // The server didn't see an address behind the `#`. With it in the usual place,
+  // this page starts again and knows the site.
+  useEffect(() => {
+    if (back.isAsked) return;
+    const inHash = wayBack(queryInHash(window.location.hash));
+    if (inHash.isAsked) window.location.replace(pageWith("/", inHash));
+  }, [back.isAsked]);
 
   const isFinding = !isLoaded && isProbablySignedIn && status !== "error";
   if (isLeaving || isFinding) {

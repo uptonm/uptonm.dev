@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SITES } from "@/lib/sites";
-import { pageWith, wayBack } from "@/lib/way-back";
+import { pageWith, queryInHash, wayBack } from "@/lib/way-back";
 
 const HOME_URL = "https://uptonm.dev/";
 
@@ -56,6 +56,48 @@ describe("wayBack", () => {
     expect(wayBack({ redirect_url: "https:\\\\TOOLS.uptonm.dev\\a" })).toEqual(
       expect.objectContaining({ url: "https://tools.uptonm.dev/a" }),
     );
+  });
+});
+
+describe("queryInHash", () => {
+  const behind = (wanted: string) =>
+    `#/?redirect_url=${encodeURIComponent(wanted)}`;
+
+  it("finds the address that Clerk's scripts write there", () => {
+    const url = "https://budget.uptonm.dev/some/page?a=1&b=2#part";
+    expect(wayBack(queryInHash(behind(url)))).toMatchObject({
+      url,
+      isAsked: true,
+    });
+  });
+
+  it("finds it among other things", () => {
+    const hash = `#/?email_address=a%40b.example&${behind("https://tools.uptonm.dev/").slice(3)}`;
+    expect(wayBack(queryInHash(hash)).url).toBe("https://tools.uptonm.dev/");
+  });
+
+  it.each([
+    ["another site", behind("https://evil.example/")],
+    ["a script", behind("javascript:alert(1)")],
+    ["this site", behind("https://auth.uptonm.dev/")],
+    [
+      "our host as a user name",
+      behind("https://tools.uptonm.dev@evil.example/"),
+    ],
+    [
+      "two addresses",
+      `${behind("https://tools.uptonm.dev/")}&redirect_url=https://evil.example/`,
+    ],
+    ["another name", "#/?after_sign_in_url=https://tools.uptonm.dev/"],
+    ["an address without a name", "#https://tools.uptonm.dev/"],
+    ["nothing in it", "#/?"],
+    ["no question mark", "#/"],
+    ["nothing", ""],
+  ])("is as strict as the rest: %s", (_, hash) => {
+    expect(wayBack(queryInHash(hash))).toMatchObject({
+      url: HOME_URL,
+      isAsked: false,
+    });
   });
 });
 

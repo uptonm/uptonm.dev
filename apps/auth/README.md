@@ -10,6 +10,10 @@ Clerk's middleware does that by itself when its `signInUrl` is
 `https://auth.uptonm.dev/`. Afterwards they get back to that page. Somebody who
 is signed in already doesn't notice the detour.
 
+Clerk's scripts in the browser, such as `clerk.redirectToSignIn()`, write the
+address behind a `#` instead: `/#/?redirect_url=…`. That works too, and the same
+list below counts for it. The page only has to load once more.
+
 **Add a new site to `src/lib/sites.ts` first.** This page only leads back to an
 `https` address on a host in that list. Everything else leads to uptonm.dev.
 

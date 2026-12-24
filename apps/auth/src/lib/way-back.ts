@@ -28,6 +28,18 @@ export function wayBack({ redirect_url: wanted }: Query): WayBack {
   return site && isPlain ? { site, url: url.href, isAsked: true } : nowhere;
 }
 
+/**
+ * What Clerk's scripts write behind the `#`, as in `/#/?redirect_url=…`, when
+ * a site leads here from the browser. Browsers never send that part to a
+ * server, so only the page itself can read it.
+ */
+export function queryInHash(hash: string): Query {
+  const start = hash.indexOf("?");
+  if (start === -1) return {};
+  const wanted = new URLSearchParams(hash.slice(start)).getAll("redirect_url");
+  return { redirect_url: wanted.length > 1 ? wanted : wanted[0] };
+}
+
 /** A page of this site that still knows the way back. */
 export function pageWith(
   path: "/" | "/google",
