@@ -1,0 +1,21 @@
+.page {
+  display: grid;
+  place-items: start center;
+  min-height: 100dvh;
+  padding: 24vh 24px 48px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 340px;
+}
+
+/* On a phone that lies on its side, or with the keyboard open. */
+@media (height < 600px) {
+  .page {
+    padding-top: 32px;
+  }
+}

@@ -1,0 +1,31 @@
+.title {
+  margin: 10px 0 6px;
+  font: 600 24px / 32px var(--font-sans);
+  letter-spacing: -0.1px;
+  color: var(--text-strong);
+}
+
+.lead {
+  margin: -8px 0 8px;
+  font: 450 15px / 22px var(--font-sans);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.lead b {
+  font-weight: 500;
+  color: var(--text);
+}
+
+.problem {
+  display: flex;
+  gap: 6px;
+  margin-top: -4px;
+  color: var(--danger);
+}
+
+/* In the middle of the first line. */
+.problem > svg {
+  flex: none;
+  margin-top: 2.75px;
+}
