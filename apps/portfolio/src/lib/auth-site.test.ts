@@ -33,8 +33,10 @@ describe("isFromAnotherSite", () => {
 
   it.each([
     ["made for this site", { azp: "https://uptonm.dev" }, false],
-    ["made for the auth site", { azp: "https://auth.uptonm.dev" }, true],
+    ["made for the auth site", { azp: "https://auth.uptonm.dev" }, false],
     ["made for Agent Tools", { azp: "https://tools.uptonm.dev" }, true],
+    ["made for Facet", { azp: "https://facet.uptonm.dev" }, true],
+    ["made for a lookalike", { azp: "https://auth.uptonm.dev.example" }, true],
     ["that names no site", {}, false],
     ["with an empty site", { azp: "" }, false],
   ])("judges a session %s", async (_, session, refused) => {
@@ -48,4 +50,23 @@ describe("isFromAnotherSite", () => {
       false,
     );
   });
+});
+
+describe("refusalPage", () => {
+  it("names the site and leads to a new session", async () => {
+    const { refusalPage } = await load("pk_live_x");
+    const page = refusalPage({ azp: "https://tools.uptonm.dev" });
+    expect(page).toContain("This session is for tools.uptonm.dev.");
+    expect(page).toContain('href="/sign-in?again"');
+  });
+
+  it.each(["https://a.dev/<script>", "javascript:alert(1)", '"><b>', ""])(
+    "doesn't repeat %o",
+    async (azp) => {
+      const { refusalPage } = await load("pk_live_x");
+      expect(refusalPage({ azp })).toContain(
+        "This session is for another site.",
+      );
+    },
+  );
 });

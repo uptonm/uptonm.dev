@@ -39,6 +39,7 @@ describe("requireAdmin", () => {
   it.each([
     [undefined, true],
     ["https://uptonm.dev", true],
+    ["https://auth.uptonm.dev", true],
     ["https://tools.uptonm.dev", false],
   ])("on the live site, with a session for %s", async (site, letIn) => {
     azp = site;
