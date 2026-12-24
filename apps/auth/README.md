@@ -15,7 +15,10 @@ is signed in already doesn't notice the detour.
 
 A site that sends somebody straight back here, because it doesn't accept their
 session, gets them only once: the page then stops and says so. The usual reason
-is that the site's own address is missing from its `authorizedParties`.
+is that the site refuses sessions without `azp`, as Clerk's `authorizedParties`
+does. Clerk may send people back with such a session
+([clerk/javascript#9249](https://github.com/clerk/javascript/issues/9249)). Leave
+that option out and check `azp` in the site itself.
 
 ## Letting an agent in
 

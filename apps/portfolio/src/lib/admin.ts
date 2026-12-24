@@ -1,6 +1,7 @@
-import { auth } from "@clerk/nextjs/server";
+import { resolveRole } from "@/lib/fleet/auth";
+import { notFound } from "next/navigation";
 
-/** Gate the private dashboard — any signed-in Clerk session. */
+/** Lets only an admin into the private dashboard. Anybody else finds no page there. */
 export async function requireAdmin() {
-  await auth.protect();
+  if ((await resolveRole()) !== "admin") notFound();
 }

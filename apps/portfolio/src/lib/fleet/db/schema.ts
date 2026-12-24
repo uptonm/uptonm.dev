@@ -218,7 +218,7 @@ export const cronRuns = pgTable(
   (table) => [index("cron_runs_app_job_idx").on(table.appId, table.job)],
 );
 
-/** Append-only record of every gate change, refresh, and provider action. */
+/** Append-only record of every refresh and provider action. */
 export const auditEvents = pgTable(
   "audit_events",
   {

@@ -25,16 +25,20 @@ Until this runs, every collector still works — persistence, attention history,
 audit, incidents, and rollups are simply skipped (guarded by
 `isDatabaseConfigured()`), so the console shows live-but-not-durable data.
 
-## 2. Tighten authentication (currently permissive)
+## 2. Say who may use the dashboard
 
-`lib/admin.ts` still treats any signed-in Clerk user as admin, and
-`lib/fleet/auth.ts` preserves that default when no role env vars are set. Assign
-roles to lock it down:
+`/admin` lets in only the accounts that `FLEET_ADMIN_USER_IDS` names. **Without
+that setting it refuses everyone**, on previews too. Everybody else gets a "not
+found" page.
 
 ```bash
 vercel env add FLEET_ADMIN_USER_IDS production      # comma-separated Clerk user ids
-vercel env add FLEET_OPERATOR_USER_IDS production    # optional
+vercel env add FLEET_OPERATOR_USER_IDS production    # optional, no access to /admin
 ```
+
+On the live site people sign in at `auth.uptonm.dev` (see `apps/auth`). Previews
+and local builds use Clerk's development instance and keep the form at
+`/sign-in`. An account has another id there.
 
 ## 3. Enable safe actions (default OFF)
 

@@ -1,10 +1,10 @@
 import { refreshFleetMetricsAction } from "@/app/admin/actions";
 import { AdminUserButton } from "@/components/AdminUserButton";
-import { FleetGates } from "@/components/FleetGates";
+import { FleetHealth } from "@/components/FleetHealth";
 import { FleetMetricsRefresh } from "@/components/FleetMetricsRefresh";
 import { requireAdmin } from "@/lib/admin";
 import { getFleetMetrics } from "@/lib/fleet-metrics";
-import { GATED_APPS, getGates } from "@/lib/gates";
+import { SITES } from "@/lib/sites";
 import { currentUser } from "@clerk/nextjs/server";
 import Link from "next/link";
 
@@ -12,11 +12,7 @@ export default async function AdminPage() {
   // Authenticate before initiating provider API work. Layouts and pages may
   // render in parallel, so the layout guard alone is not the fetch boundary.
   await requireAdmin();
-  const [user, gates, metrics] = await Promise.all([
-    currentUser(),
-    getGates(),
-    getFleetMetrics(),
-  ]);
+  const [user, metrics] = await Promise.all([currentUser(), getFleetMetrics()]);
   const name =
     user?.firstName ??
     user?.username ??
@@ -53,8 +49,8 @@ export default async function AdminPage() {
           Welcome back, {name}.
         </h1>
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground sm:mt-4 sm:text-lg">
-          Privacy, repository health, CI, and production deployments for every
-          site in one place.
+          Repository health, CI, and production deployments for every site in
+          one place.
         </p>
 
         <section className="mt-8 sm:mt-10">
@@ -65,7 +61,6 @@ export default async function AdminPage() {
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
                 Metrics refresh every {metrics.revalidateSeconds / 60} minutes.
-                Gate changes apply within about a minute.
               </p>
             </div>
             <div className="flex w-full flex-wrap items-center justify-between gap-3 sm:w-auto sm:justify-start">
@@ -86,14 +81,13 @@ export default async function AdminPage() {
             </div>
           </div>
           <div className="mt-6">
-            <FleetGates
-              apps={GATED_APPS.map(({ id, label, url, iconSrc }) => ({
+            <FleetHealth
+              apps={SITES.map(({ id, label, url, iconSrc }) => ({
                 id,
                 label,
                 url,
                 iconSrc,
               }))}
-              initialGates={gates}
               metrics={metrics}
             />
           </div>

@@ -1,14 +1,13 @@
 # uptonm.dev portfolio
 
 The portfolio is a Next.js app. Its private `/admin` route also acts as the
-control plane for the six sites in the personal fleet.
+dashboard for the six sites in the personal fleet.
 
 ## Fleet telemetry
 
 The admin dashboard reads repository and deployment health directly from
 GitHub and Vercel. Results are normalized per app, cached for two minutes, and
-can be refreshed on demand. A provider failure never disables the Clerk
-privacy switches.
+can be refreshed on demand.
 
 Configure these server-only environment variables:
 
@@ -32,5 +31,5 @@ Never prefix these names with `NEXT_PUBLIC_`; they must remain server-side.
 The dashboard only sends normalized metrics to the authenticated admin page.
 
 The app registry and its GitHub/Vercel identifiers live in
-`src/lib/gates.ts`. Provider fetching, timeouts, error handling, and caching
+`src/lib/sites.ts`. Provider fetching, timeouts, error handling, and caching
 live in `src/lib/fleet-metrics.ts`.

@@ -2,10 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { can } from "./permissions";
 
 vi.mock("@clerk/nextjs/server", () => ({
-  auth: Object.assign(vi.fn(async () => ({ userId: mockUserId })), {
-    protect: vi.fn(async () => undefined),
-  }),
-  currentUser: vi.fn(async () => ({ id: mockUserId })),
+  auth: {
+    protect: vi.fn(async () => ({ userId: mockUserId, sessionClaims: {} })),
+  },
 }));
 
 let mockUserId = "user_default";
@@ -14,18 +13,14 @@ const ADMIN_ID = "user_admin";
 const OPERATOR_ID = "user_operator";
 
 describe("resolveRole / requirePermission", () => {
-  const priorAdmin = process.env.FLEET_ADMIN_USER_IDS;
-  const priorOperator = process.env.FLEET_OPERATOR_USER_IDS;
-
   beforeEach(() => {
-    process.env.FLEET_ADMIN_USER_IDS = ADMIN_ID;
-    process.env.FLEET_OPERATOR_USER_IDS = OPERATOR_ID;
+    vi.stubEnv("FLEET_ADMIN_USER_IDS", ADMIN_ID);
+    vi.stubEnv("FLEET_OPERATOR_USER_IDS", OPERATOR_ID);
     mockUserId = ADMIN_ID;
   });
 
   afterEach(() => {
-    process.env.FLEET_ADMIN_USER_IDS = priorAdmin;
-    process.env.FLEET_OPERATOR_USER_IDS = priorOperator;
+    vi.unstubAllEnvs();
     vi.clearAllMocks();
   });
 
@@ -35,10 +30,10 @@ describe("resolveRole / requirePermission", () => {
     expect(await resolveRole()).toBe("admin");
   });
 
-  it("maps an unlisted user with env set to viewer", async () => {
+  it("gives an unlisted user no role", async () => {
     const { resolveRole } = await import("./auth");
     mockUserId = "user_stranger";
-    expect(await resolveRole()).toBe("viewer");
+    expect(await resolveRole()).toBeUndefined();
   });
 
   it("maps a configured operator user id to operator", async () => {
@@ -47,20 +42,23 @@ describe("resolveRole / requirePermission", () => {
     expect(await resolveRole()).toBe("operator");
   });
 
-  it("treats any signed-in user as admin when no role env vars are set", async () => {
-    const { resolveRole } = await import("./auth");
-    delete process.env.FLEET_ADMIN_USER_IDS;
-    delete process.env.FLEET_OPERATOR_USER_IDS;
-    mockUserId = "user_stranger";
-    expect(await resolveRole()).toBe("admin");
-  });
+  it.each([undefined, "", " , "])(
+    "refuses everyone when the settings are %o",
+    async (setting) => {
+      const { requirePermission, resolveRole } = await import("./auth");
+      vi.stubEnv("FLEET_ADMIN_USER_IDS", setting);
+      vi.stubEnv("FLEET_OPERATOR_USER_IDS", setting);
+      expect(await resolveRole()).toBeUndefined();
+      await expect(requirePermission("read")).rejects.toThrow("forbidden");
+    },
+  );
 
   it("denies rollback to a viewer via can()", () => {
     expect(can("viewer", "rollback")).toBe(false);
     expect(can("admin", "rollback")).toBe(true);
   });
 
-  it("throws forbidden when a viewer requests rollback", async () => {
+  it("throws forbidden when an unlisted user requests rollback", async () => {
     const { requirePermission } = await import("./auth");
     mockUserId = "user_stranger";
     await expect(requirePermission("rollback")).rejects.toThrow("forbidden");

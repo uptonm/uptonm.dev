@@ -1,6 +1,5 @@
 "use client";
 
-import { updateGateAction } from "@/app/admin/actions";
 import type {
   FleetMetricsSnapshot,
   GithubCiState,
@@ -9,8 +8,7 @@ import type {
   VercelDeploymentState,
   VercelProjectMetrics,
 } from "@/lib/fleet-metrics";
-import type { GatedApp, GatedAppId, Gates } from "@/lib/gates";
-import { Switch } from "@uptonm/ui/components/base/switch";
+import type { Site, SiteId } from "@/lib/sites";
 import { cn } from "@uptonm/ui/lib/utils";
 import {
   AlertTriangle,
@@ -25,21 +23,18 @@ import {
   GitFork,
   GitGraph,
   GitPullRequest,
-  Globe2,
   LoaderCircle,
-  LockKeyhole,
   Rocket,
   Star,
   Triangle,
   XCircle,
 } from "lucide-react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 type Tone = "success" | "warning" | "danger" | "info" | "neutral";
-type FleetApp = Pick<GatedApp, "id" | "label" | "url" | "iconSrc">;
+type FleetApp = Pick<Site, "id" | "label" | "url" | "iconSrc">;
 
 const toneClasses: Record<Tone, string> = {
   success:
@@ -261,7 +256,7 @@ function GithubPanel({
   result,
   referenceTime,
 }: {
-  result: FleetMetricsSnapshot["apps"][GatedAppId]["github"];
+  result: FleetMetricsSnapshot["apps"][SiteId]["github"];
   referenceTime: string;
 }) {
   if (result.status === "error") {
@@ -513,7 +508,7 @@ function SyncPill({
   github,
   vercel,
 }: {
-  github: FleetMetricsSnapshot["apps"][GatedAppId]["github"];
+  github: FleetMetricsSnapshot["apps"][SiteId]["github"];
   vercel: ProviderResult<VercelProjectMetrics>;
 }) {
   if (github.status !== "ok" || vercel.status !== "ok") return null;
@@ -543,8 +538,8 @@ function VercelPanel({
   github,
   referenceTime,
 }: {
-  result: FleetMetricsSnapshot["apps"][GatedAppId]["vercel"];
-  github: FleetMetricsSnapshot["apps"][GatedAppId]["github"];
+  result: FleetMetricsSnapshot["apps"][SiteId]["vercel"];
+  github: FleetMetricsSnapshot["apps"][SiteId]["github"];
   referenceTime: string;
 }) {
   if (result.status === "error") {
@@ -636,7 +631,7 @@ function VercelPanel({
 function MobileFleetSnapshot({
   metrics,
 }: {
-  metrics: FleetMetricsSnapshot["apps"][GatedAppId];
+  metrics: FleetMetricsSnapshot["apps"][SiteId];
 }) {
   const github =
     metrics.github.status === "ok"
@@ -693,17 +688,11 @@ function MobileFleetSnapshot({
 
 function FleetCard({
   app,
-  locked,
-  onToggle,
-  pending,
   metrics,
   referenceTime,
 }: {
   app: FleetApp;
-  locked: boolean;
-  onToggle: (appId: GatedAppId, next: boolean) => void;
-  pending: boolean;
-  metrics: FleetMetricsSnapshot["apps"][GatedAppId];
+  metrics: FleetMetricsSnapshot["apps"][SiteId];
   referenceTime: string;
 }) {
   const [expanded, setExpanded] = useState(false);
@@ -744,32 +733,6 @@ function FleetCard({
           <p className="text-xs leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
             {hostLabel(app.url)}
           </p>
-        </div>
-        <div className="col-span-2 flex min-h-11 items-center justify-between rounded-lg border border-border bg-muted/20 px-3 py-2 sm:ml-auto sm:min-h-0 sm:shrink-0 sm:flex-col-reverse sm:items-end sm:gap-2 sm:border-0 sm:bg-transparent sm:p-0">
-          <span
-            className={cn(
-              "inline-flex items-center gap-1.5 text-xs",
-              locked ? "text-foreground" : "text-muted-foreground",
-            )}
-          >
-            {locked ? (
-              <LockKeyhole className="size-3.5" aria-hidden />
-            ) : (
-              <Globe2 className="size-3.5" aria-hidden />
-            )}
-            <span className="sm:hidden">Site access ·</span>
-            <span className="font-medium">
-              {pending ? "Saving…" : locked ? "Private" : "Public"}
-            </span>
-          </span>
-          <Switch
-            id={`gate-${app.id}`}
-            checked={locked}
-            disabled={pending}
-            onCheckedChange={(next) => onToggle(app.id, next)}
-            aria-label={`Require login for ${app.label}`}
-            className="relative h-6 w-11 after:absolute after:-inset-x-1 after:-inset-y-2.5 after:content-[''] [&_[data-slot=switch-thumb][data-state=checked]]:translate-x-5 [&_[data-slot=switch-thumb]]:size-5"
-          />
         </div>
       </header>
 
@@ -888,48 +851,18 @@ function FleetSummary({ metrics }: { metrics: FleetMetricsSnapshot }) {
   );
 }
 
-export function FleetGates({
+export function FleetHealth({
   apps,
-  initialGates,
   metrics,
 }: {
   apps: readonly FleetApp[];
-  initialGates: Gates;
   metrics: FleetMetricsSnapshot;
 }) {
-  const router = useRouter();
-  const [gates, setGates] = useState(initialGates);
-  const [pendingId, setPendingId] = useState<GatedAppId | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
   const missingProviders = [
     !metrics.configured.github ? "GITHUB_TOKEN" : null,
     !metrics.configured.vercelToken ? "VERCEL_TOKEN" : null,
     !metrics.configured.vercelTeam ? "VERCEL_TEAM_ID" : null,
   ].filter((value): value is string => Boolean(value));
-
-  function onToggle(appId: GatedAppId, locked: boolean) {
-    const previousLocked = gates[appId];
-    setError(null);
-    setGates((current) => ({ ...current, [appId]: locked }));
-    setPendingId(appId);
-
-    startTransition(async () => {
-      try {
-        const next = await updateGateAction(appId, locked);
-        setGates(next);
-        router.refresh();
-      } catch {
-        setGates((current) => ({
-          ...current,
-          [appId]: previousLocked,
-        }));
-        setError(`Could not update ${appId}. Try again.`);
-      } finally {
-        setPendingId(null);
-      }
-    });
-  }
 
   return (
     <div>
@@ -949,8 +882,7 @@ export function FleetGates({
                   <code>{provider}</code>
                 </span>
               ))}{" "}
-              as server-side environment variables. Privacy switches still work
-              normally.
+              as server-side environment variables.
             </p>
           </div>
         </div>
@@ -958,23 +890,11 @@ export function FleetGates({
 
       <FleetSummary metrics={metrics} />
 
-      {error ? (
-        <p
-          className="mt-4 rounded-lg border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive"
-          role="alert"
-        >
-          {error}
-        </p>
-      ) : null}
-
       <div className="mt-5 grid gap-3 sm:mt-6 sm:gap-4 lg:grid-cols-2">
         {apps.map((app) => (
           <FleetCard
             key={app.id}
             app={app}
-            locked={gates[app.id]}
-            onToggle={onToggle}
-            pending={isPending && pendingId === app.id}
             metrics={metrics.apps[app.id]}
             referenceTime={metrics.fetchedAt}
           />

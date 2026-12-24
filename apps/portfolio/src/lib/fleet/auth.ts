@@ -1,6 +1,7 @@
 import "server-only";
 
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { isFromAnotherSite } from "@/lib/auth-site";
+import { auth } from "@clerk/nextjs/server";
 import {
   can,
   type FleetPermission,
@@ -21,39 +22,28 @@ function envUserIds(name: string): Set<string> {
   );
 }
 
-export async function resolveRole(): Promise<FleetRole> {
-  await auth.protect();
-  const user = await currentUser();
-  const userId = user?.id ?? "";
-
-  const adminIds = envUserIds("FLEET_ADMIN_USER_IDS");
-  const operatorIds = envUserIds("FLEET_OPERATOR_USER_IDS");
-
-  // TODO: tighten once roles are assigned. With no role env vars configured we
-  // preserve today's permissive behavior — any signed-in user is admin.
-  if (adminIds.size === 0 && operatorIds.size === 0) {
-    return "admin";
-  }
-
-  if (adminIds.has(userId)) {
-    return "admin";
-  }
-  if (operatorIds.has(userId)) {
-    return "operator";
-  }
-  return "viewer";
+/**
+ * The role of whoever is signed in. An account has one only when a setting
+ * names it, so without those settings nobody gets in. A session that was made
+ * for another site doesn't count.
+ */
+export async function resolveRole(): Promise<FleetRole | undefined> {
+  const { sessionClaims, userId } = await auth.protect();
+  if (isFromAnotherSite(sessionClaims)) return undefined;
+  if (envUserIds("FLEET_ADMIN_USER_IDS").has(userId)) return "admin";
+  if (envUserIds("FLEET_OPERATOR_USER_IDS").has(userId)) return "operator";
+  return undefined;
 }
 
 export async function requirePermission(
   permission: FleetPermission,
 ): Promise<{ role: FleetRole; userId: string }> {
-  const { userId } = await auth();
-  await auth.protect();
+  const { userId } = await auth.protect();
   const role = await resolveRole();
-  if (!can(role, permission)) {
+  if (!role || !can(role, permission)) {
     throw new Error("forbidden");
   }
-  return { role, userId: userId ?? "" };
+  return { role, userId };
 }
 
 export function requiresReauth(permission: FleetPermission): boolean {

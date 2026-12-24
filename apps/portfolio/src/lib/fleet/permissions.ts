@@ -1,12 +1,9 @@
 /**
  * Role model for the operations console.
  *
- * The live dashboard currently treats any signed-in Clerk user as admin (see
- * lib/admin.ts). This introduces the three roles the plan requires so that
- * read access, safe mutations, and destructive actions can diverge before
- * Wave 4 wires real actions. Role resolution from Clerk is deferred; until
- * then a single configured admin maps to `admin` and everyone else to
- * `viewer`.
+ * Three roles, so that read access, safe mutations, and destructive actions can
+ * diverge. `lib/fleet/auth.ts` gives an account its role, and none to an account
+ * that no setting names. The dashboard itself is for admins (see lib/admin.ts).
  */
 export type FleetRole = "viewer" | "operator" | "admin";
 
@@ -16,8 +13,7 @@ export type FleetPermission =
   | "acknowledge"
   | "redeploy"
   | "cancel_deployment"
-  | "rollback"
-  | "set_gate";
+  | "rollback";
 
 const ROLE_PERMISSIONS: Record<FleetRole, ReadonlySet<FleetPermission>> = {
   viewer: new Set<FleetPermission>(["read"]),
@@ -27,7 +23,6 @@ const ROLE_PERMISSIONS: Record<FleetRole, ReadonlySet<FleetPermission>> = {
     "acknowledge",
     "redeploy",
     "cancel_deployment",
-    "set_gate",
   ]),
   admin: new Set<FleetPermission>([
     "read",
@@ -36,7 +31,6 @@ const ROLE_PERMISSIONS: Record<FleetRole, ReadonlySet<FleetPermission>> = {
     "redeploy",
     "cancel_deployment",
     "rollback",
-    "set_gate",
   ]),
 };
 
